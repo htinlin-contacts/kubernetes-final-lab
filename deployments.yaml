@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: weather-deployment
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: weather
+  template:
+    metadata:
+      labels:
+        app: weather
+    spec:
+      imagePullSecrets:
+        - name: dockerhub-secret
+      containers:
+        - name: weather-container
+          image: hla123/weather-app
+          ports:
+            - containerPort: 5000
+          resources:
+            requests:
+              cpu: "1"
+              memory: "1Gi"
+            limits:
+              cpu: "2"
+              memory: "2Gi"
+          volumeMounts:
+            - name: weather-storage
+              mountPath: /data
+      volumes:
+        - name: weather-storage
+          persistentVolumeClaim:
+            claimName: weather-pvc
